@@ -1,0 +1,1 @@
+<form class="finder" action="{{ route('search',$book->slug) }}"><input name="q" maxlength="120" required aria-label="ابحث داخل الكتاب" placeholder="كلمة أو موضوع داخل الكتاب" value="{{ $value ?? '' }}"><button>بحث</button></form>
