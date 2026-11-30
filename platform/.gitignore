@@ -1,0 +1,4 @@
+vendor/
+.env
+*.sqlite*
+.phpunit.result.cache

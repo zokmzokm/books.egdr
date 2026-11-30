@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#163b36"><title>@yield('title','متجر الكتب') · كتب EGDR</title><link rel="stylesheet" href="{{ asset('library.css') }}"></head>
+<body><a class="skip" href="#main">انتقل للمحتوى</a><header><nav class="wrap"><a class="brand" href="{{ route('catalog') }}"><span class="mark" aria-hidden="true">◧</span> كتب <small lang="en">EGDR</small></a><div class="navlinks"><a href="{{ route('catalog') }}">المتجر</a><a href="{{ route('library') }}">مكتبتي</a>@auth<form method="post" action="{{ route('logout') }}">@csrf<button class="quiet">خروج</button></form>@else<a class="nav-cta" href="{{ route('login') }}">دخول</a>@endauth</div></nav></header>
+<main id="main" class="wrap">@if(session('notice'))<p class="notice" role="status">{{ session('notice') }}</p>@endif
+@if($errors->any())<div class="notice" role="alert">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>@endif
+@yield('content')</main><footer class="wrap"><span>كتب EGDR</span><a href="{{ route('library') }}">العودة إلى مكتبتي</a></footer></body></html>
