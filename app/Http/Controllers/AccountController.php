@@ -1,12 +1,14 @@
 <?php
 namespace App\Http\Controllers;
 use App\Models\User;
+use App\Support\ReaderApp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 class AccountController {
     private function afterLogin(Request $request) {
+        if (ReaderApp::is($request)) return redirect()->route('library');
         $slug = $request->input('book');
         if (is_string($slug) && preg_match('/^[a-z0-9-]{1,100}$/D', $slug)) {
             return redirect()->route('book',$slug);
@@ -35,6 +37,6 @@ class AccountController {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('catalog');
+        return redirect()->route(ReaderApp::is($request) ? 'login' : 'catalog');
     }
 }

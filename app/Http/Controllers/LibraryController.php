@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use App\Support\Arabic;
+use App\Support\ReaderApp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -15,20 +16,24 @@ class LibraryController {
         return app()->environment('local','testing') && config('shop.demo_checkout');
     }
     public function catalog(Request $r) {
+        abort_if(ReaderApp::is($r),404);
         $term = $r->validate(['q'=>'nullable|string|max:120'])['q'] ?? '';
         $books = DB::table('books')->where('is_published',true)->orderBy('id')->get()->filter(fn($b)=>
             str_contains(Arabic::normalize($b->title.' '.$b->category),Arabic::normalize($term)));
         return view('catalog',compact('books','term'));
     }
     public function detail(Request $r,string $slug) {
+        abort_if(ReaderApp::is($r),404);
         $book = $this->book($slug);
         abort_unless($book->is_published || ($r->user()?->is_admin ?? false),404);
         $owned = $r->user() && $this->purchases($r)->where('book_id',$book->id)->exists();
         return view('detail',['book'=>$book,'owned'=>$owned,'demo'=>$this->demoEnabled()]);
     }
     public function checkout(Request $r,string $slug) {
+        abort_if(ReaderApp::is($r),404);
         abort_unless($this->demoEnabled(),403);
         $book = $this->book($slug);
+        abort_unless($book->is_published,404);
         DB::table('purchases')->upsert([[
             'user_id'=>$r->user()->id,'book_id'=>$book->id,'reference'=>(string)Str::uuid(),
             'amount_piastres'=>$book->price_piastres,'channel'=>'demo','created_at'=>now(),'updated_at'=>now(),

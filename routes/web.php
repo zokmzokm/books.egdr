@@ -3,8 +3,10 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LibraryController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
 Route::get('/', [LibraryController::class,'catalog'])->name('catalog');
+Route::get('/app', fn (Request $request) => redirect()->route($request->user() ? 'library' : 'login'))->name('reader.app');
 Route::get('/books/{slug}', [LibraryController::class,'detail'])->name('book');
 Route::middleware('guest')->group(function () {
     Route::view('/login','account',['register'=>false])->name('login');

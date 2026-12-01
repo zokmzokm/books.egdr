@@ -8,13 +8,14 @@
     <link rel="stylesheet" href="{{ asset('library.css') }}">
 </head>
 <body>
+@php($readerApp = \App\Support\ReaderApp::is(request()))
 <a class="skip" href="#main">انتقل للمحتوى</a>
 <header><nav class="wrap" aria-label="التنقل الرئيسي">
-    <a class="brand" href="{{ route('catalog') }}"><i aria-hidden="true"></i><b>كتب</b><small lang="en">EGDR</small></a>
+    <a class="brand" href="{{ $readerApp ? route('reader.app') : route('catalog') }}"><i aria-hidden="true"></i><b>كتب</b><small lang="en">EGDR</small></a>
     <div class="navlinks">
-        <a href="{{ route('catalog') }}" @if(request()->routeIs('catalog','book')) aria-current="page" @endif>المتجر</a>
+        @unless($readerApp)<a href="{{ route('catalog') }}" @if(request()->routeIs('catalog','book')) aria-current="page" @endif>المتجر</a>@endunless
         <a href="{{ route('library') }}" @if(request()->routeIs('library','page','search')) aria-current="page" @endif>مكتبتي</a>
-        @auth @if(auth()->user()->is_admin)<a href="{{ route('admin') }}">الإدارة</a>@endif @endauth
+        @auth @if(auth()->user()->is_admin && !$readerApp)<a href="{{ route('admin') }}">الإدارة</a>@endif @endauth
         @auth<form method="post" action="{{ route('logout') }}">@csrf<button class="quiet">خروج</button></form>
         @else<a class="nav-cta" href="{{ route('login') }}">دخول</a>@endauth
     </div>

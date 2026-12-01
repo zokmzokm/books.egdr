@@ -17,6 +17,6 @@
         @if($register)<label>تأكيد كلمة المرور<input type="password" dir="ltr" name="password_confirmation" autocomplete="new-password" required></label>@endif
         <button>{{ $register?'أنشئ حسابي':'تسجيل الدخول' }}</button>
     </form>
-    <p><a href="{{ route($register?'login':'register',['book'=>request('book')]) }}">{{ $register?'عندي حساب بالفعل':'إنشاء حساب جديد' }}</a></p>
+    @unless(\App\Support\ReaderApp::is(request()))<p><a href="{{ route($register?'login':'register',['book'=>request('book')]) }}">{{ $register?'عندي حساب بالفعل':'إنشاء حساب جديد' }}</a></p>@endunless
 </section>
 @endsection
