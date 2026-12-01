@@ -16,10 +16,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout',[AccountController::class,'logout'])->name('logout');
     Route::get('/admin/password',[AdminController::class,'passwordForm'])->name('admin.password');
     Route::post('/admin/password',[AdminController::class,'changePassword'])->middleware('throttle:5,1')->name('admin.password.update');
-    Route::middleware(function ($request, $next) {
-        if ($request->user()->must_change_password) return redirect()->route('admin.password');
-        return $next($request);
-    })->group(function () {
+    Route::middleware('admin.password.changed')->group(function () {
     Route::get('/admin',[AdminController::class,'dashboard'])->name('admin');
     Route::get('/library',[LibraryController::class,'library'])->name('library');
     Route::post('/books/{slug}/checkout',[LibraryController::class,'checkout'])->name('checkout');
