@@ -21,7 +21,7 @@ class AdminController {
         abort_unless($request->user()->is_admin, 403);
         $data=$request->validate([
             'current_password'=>['required','current_password'],
-            'password'=>['required','confirmed',Password::min(12)->mixedCase()->numbers()->symbols()],
+            'password'=>['required','confirmed',Password::min(6)],
         ]);
         $request->user()->forceFill([
             'password'=>Hash::make($data['password']),
