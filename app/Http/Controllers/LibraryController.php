@@ -16,12 +16,13 @@ class LibraryController {
     }
     public function catalog(Request $r) {
         $term = $r->validate(['q'=>'nullable|string|max:120'])['q'] ?? '';
-        $books = DB::table('books')->orderBy('id')->get()->filter(fn($b)=>
+        $books = DB::table('books')->where('is_published',true)->orderBy('id')->get()->filter(fn($b)=>
             str_contains(Arabic::normalize($b->title.' '.$b->category),Arabic::normalize($term)));
         return view('catalog',compact('books','term'));
     }
     public function detail(Request $r,string $slug) {
         $book = $this->book($slug);
+        abort_unless($book->is_published || ($r->user()?->is_admin ?? false),404);
         $owned = $r->user() && $this->purchases($r)->where('book_id',$book->id)->exists();
         return view('detail',['book'=>$book,'owned'=>$owned,'demo'=>$this->demoEnabled()]);
     }

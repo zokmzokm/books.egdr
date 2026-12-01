@@ -42,10 +42,10 @@ class AdminController {
     public function books(Request $request) {
         abort_unless($request->user()->is_admin, 403);
         $books=DB::table('books')->leftJoin('purchases','purchases.book_id','=','books.id')
-            ->select('books.id','books.title','books.slug','books.category','books.price_piastres')
+            ->select('books.id','books.title','books.slug','books.category','books.price_piastres','books.is_published')
             ->selectRaw('COUNT(purchases.id) AS purchase_count')
             ->selectRaw("COALESCE(SUM(CASE WHEN purchases.channel != 'demo' THEN purchases.amount_piastres ELSE 0 END),0) AS revenue_piastres")
-            ->groupBy('books.id','books.title','books.slug','books.category','books.price_piastres')
+            ->groupBy('books.id','books.title','books.slug','books.category','books.price_piastres','books.is_published')
             ->orderBy('books.id')->paginate(20);
         return view('admin.books',compact('books'));
     }
