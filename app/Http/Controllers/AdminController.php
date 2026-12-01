@@ -62,12 +62,12 @@ class AdminController {
     }
     public function editBookForm(Request $request,int $book) {
         abort_unless($request->user()->is_admin,403);
-        $book=DB::table('books')->findOrFail($book);
+        $book=DB::table('books')->where('id',$book)->firstOrFail();
         return view('admin.book-form',compact('book'));
     }
     public function updateBook(Request $request,int $book) {
         abort_unless($request->user()->is_admin,403);
-        DB::table('books')->findOrFail($book);
+        DB::table('books')->where('id',$book)->firstOrFail();
         $data=$this->bookData($request,$book);
         DB::table('books')->where('id',$book)->update($data);
         return redirect()->route('admin.books')->with('notice','تم حفظ بيانات الكتاب.');

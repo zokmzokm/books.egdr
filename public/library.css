@@ -157,6 +157,9 @@ footer a,.pager a,.reading > a { display: inline-flex; align-items: center; min-
 .book-editor input,.book-editor textarea { width: 100%; min-height: 46px; border: 1px solid #aaa396; border-radius: 5px; padding: 10px 12px; font: inherit; font-weight: 400; color: var(--ink); background: white; }
 .book-editor textarea { resize: vertical; line-height: 1.6; }
 .book-editor button { justify-self: start; }
+.form-errors { padding: 14px 18px; border: 1px solid #d9a18b; border-radius: 7px; background: #fff1eb; }
+.form-errors ul { margin: 8px 0 0; padding-inline-start: 24px; }
+.form-errors a { color: #7a3520; }
 .launch-hero { display: grid; grid-template-columns: 1fr .95fr; align-items: stretch; padding: 0; margin: clamp(22px,4vw,48px) 0 0; overflow: hidden; background: #f7e4d6; border-radius: 18px; min-height: 540px; }
 .launch-copy { padding: clamp(32px,5vw,76px); align-self: center; }
 .launch-label { display: inline-flex; align-items: center; gap: 5px; color: #884324; font-size: 15px; font-weight: 700; letter-spacing: .01em; margin: 0 0 22px; }

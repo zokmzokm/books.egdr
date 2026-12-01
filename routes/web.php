@@ -1,6 +1,7 @@
 <?php
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminBookPageController;
 use App\Http\Controllers\LibraryController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
@@ -26,6 +27,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/books',[AdminController::class,'storeBook'])->middleware('throttle:10,1')->name('admin.books.store');
     Route::get('/admin/books/{book}/edit',[AdminController::class,'editBookForm'])->whereNumber('book')->name('admin.books.edit');
     Route::put('/admin/books/{book}',[AdminController::class,'updateBook'])->whereNumber('book')->middleware('throttle:10,1')->name('admin.books.update');
+    Route::get('/admin/books/{book}/pages',[AdminBookPageController::class,'index'])->whereNumber('book')->name('admin.books.pages');
+    Route::get('/admin/books/{book}/pages/new',[AdminBookPageController::class,'create'])->whereNumber('book')->name('admin.books.pages.new');
+    Route::post('/admin/books/{book}/pages',[AdminBookPageController::class,'store'])->whereNumber('book')->middleware('throttle:20,1')->name('admin.books.pages.store');
+    Route::get('/admin/books/{book}/pages/{page}/edit',[AdminBookPageController::class,'edit'])->whereNumber('book')->whereNumber('page')->name('admin.books.pages.edit');
+    Route::put('/admin/books/{book}/pages/{page}',[AdminBookPageController::class,'update'])->whereNumber('book')->whereNumber('page')->middleware('throttle:20,1')->name('admin.books.pages.update');
     Route::get('/admin/readers',[AdminController::class,'readers'])->name('admin.readers');
     Route::get('/library',[LibraryController::class,'library'])->name('library');
     Route::post('/books/{slug}/checkout',[LibraryController::class,'checkout'])->name('checkout');
