@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 class AdminController {
     public function dashboard(Request $request) {
@@ -48,6 +49,45 @@ class AdminController {
             ->groupBy('books.id','books.title','books.slug','books.category','books.price_piastres','books.is_published')
             ->orderBy('books.id')->paginate(20);
         return view('admin.books',compact('books'));
+    }
+    public function createBookForm(Request $request) {
+        abort_unless($request->user()->is_admin,403);
+        return view('admin.book-form',['book'=>null]);
+    }
+    public function storeBook(Request $request) {
+        abort_unless($request->user()->is_admin,403);
+        $data=$this->bookData($request);
+        DB::table('books')->insert($data + ['is_published'=>false]);
+        return redirect()->route('admin.books')->with('notice','تم حفظ الكتاب كمسودة خاصة.');
+    }
+    public function editBookForm(Request $request,int $book) {
+        abort_unless($request->user()->is_admin,403);
+        $book=DB::table('books')->findOrFail($book);
+        return view('admin.book-form',compact('book'));
+    }
+    public function updateBook(Request $request,int $book) {
+        abort_unless($request->user()->is_admin,403);
+        DB::table('books')->findOrFail($book);
+        $data=$this->bookData($request,$book);
+        DB::table('books')->where('id',$book)->update($data);
+        return redirect()->route('admin.books')->with('notice','تم حفظ بيانات الكتاب.');
+    }
+    private function bookData(Request $request,?int $book=null): array {
+        $data=$request->validate([
+            'title'=>['required','string','max:200'],
+            'slug'=>['required','string','max:100','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',Rule::unique('books','slug')->ignore($book)],
+            'description'=>['required','string','max:2000'],
+            'category'=>['required','string','max:100'],
+            'price_egp'=>['required','string','regex:/^\d{1,6}(?:\.\d{1,2})?$/'],
+        ]);
+        [$pounds,$piastres]=array_pad(explode('.',$data['price_egp'],2),2,'0');
+        return [
+            'title'=>trim($data['title']),
+            'slug'=>$data['slug'],
+            'description'=>trim($data['description']),
+            'category'=>trim($data['category']),
+            'price_piastres'=>(int)$pounds*100+(int)str_pad($piastres,2,'0'),
+        ];
     }
     public function readers(Request $request) {
         abort_unless($request->user()->is_admin, 403);

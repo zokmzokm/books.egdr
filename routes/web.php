@@ -22,6 +22,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin',[AdminController::class,'dashboard'])->name('admin');
     Route::get('/admin/purchases',[AdminController::class,'purchases'])->name('admin.purchases');
     Route::get('/admin/books',[AdminController::class,'books'])->name('admin.books');
+    Route::get('/admin/books/new',[AdminController::class,'createBookForm'])->name('admin.books.new');
+    Route::post('/admin/books',[AdminController::class,'storeBook'])->middleware('throttle:10,1')->name('admin.books.store');
+    Route::get('/admin/books/{book}/edit',[AdminController::class,'editBookForm'])->whereNumber('book')->name('admin.books.edit');
+    Route::put('/admin/books/{book}',[AdminController::class,'updateBook'])->whereNumber('book')->middleware('throttle:10,1')->name('admin.books.update');
     Route::get('/admin/readers',[AdminController::class,'readers'])->name('admin.readers');
     Route::get('/library',[LibraryController::class,'library'])->name('library');
     Route::post('/books/{slug}/checkout',[LibraryController::class,'checkout'])->name('checkout');
