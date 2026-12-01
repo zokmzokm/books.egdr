@@ -14,6 +14,7 @@
     <div class="navlinks">
         <a href="{{ route('catalog') }}" @if(request()->routeIs('catalog','book')) aria-current="page" @endif>المتجر</a>
         <a href="{{ route('library') }}" @if(request()->routeIs('library','page','search')) aria-current="page" @endif>مكتبتي</a>
+        @auth @if(auth()->user()->is_admin)<a href="{{ route('admin') }}">الإدارة</a>@endif @endauth
         @auth<form method="post" action="{{ route('logout') }}">@csrf<button class="quiet">خروج</button></form>
         @else<a class="nav-cta" href="{{ route('login') }}">دخول</a>@endauth
     </div>

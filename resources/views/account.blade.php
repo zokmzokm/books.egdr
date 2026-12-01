@@ -10,7 +10,7 @@
             <label>اسم القارئ<input name="name" autocomplete="name" value="{{ old('name') }}" maxlength="100" required @error('name') aria-invalid="true" aria-describedby="name-error" @enderror></label>
             @error('name')<p id="name-error" class="field-error" role="alert">{{ $message }}</p>@enderror
         @endif
-        <label>البريد الإلكتروني<input name="email" type="email" dir="ltr" autocomplete="email" value="{{ old('email') }}" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror></label>
+        <label>{{ $register?'البريد الإلكتروني':'البريد الإلكتروني أو اسم الدخول' }}<input name="email" type="{{ $register?'email':'text' }}" dir="ltr" autocomplete="username" value="{{ old('email') }}" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror></label>
         @error('email')<p id="email-error" class="field-error" role="alert">{{ $message }}</p>@enderror
         <label>كلمة المرور<input type="password" name="password" dir="ltr" autocomplete="{{ $register?'new-password':'current-password' }}" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror></label>
         @error('password')<p id="password-error" class="field-error" role="alert">{{ $message }}</p>@enderror

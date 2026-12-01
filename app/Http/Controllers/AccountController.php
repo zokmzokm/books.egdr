@@ -22,10 +22,13 @@ class AccountController {
         return $this->afterLogin($request);
     }
     public function login(Request $request) {
-        $data = $request->validate(['email'=>'required|email','password'=>'required|string']);
-        $data['email'] = mb_strtolower(trim($data['email']));
-        if (!Auth::attempt($data)) throw ValidationException::withMessages(['email'=>'تحقّق من البريد الإلكتروني وكلمة المرور.']);
+        $data = $request->validate(['email'=>'required|string','password'=>'required|string']);
+        $login = mb_strtolower(trim($data['email']));
+        $field = $login === 'books' ? 'username' : 'email';
+        if (!Auth::attempt([$field=>$login,'password'=>$data['password']])) throw ValidationException::withMessages(['email'=>'تحقّق من اسم الدخول وكلمة المرور.']);
         $request->session()->regenerate();
+        if ($request->user()->must_change_password) return redirect()->route('admin.password');
+        if ($request->user()->is_admin) return redirect()->route('admin');
         return $this->afterLogin($request);
     }
     public function logout(Request $request) {
